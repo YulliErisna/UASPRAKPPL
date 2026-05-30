@@ -1,0 +1,68 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Kelola Resep - RecipeHub Admin{% endblock %}
+{% block page_title %}Kelola Resep{% endblock %}
+{% block active_recipes %}active{% endblock %}
+{% block content %}
+{% csrf_token %}
+<div class="admin-card">
+    <div class="p-4 d-flex justify-content-between align-items-center flex-wrap gap-3 border-bottom" style="border-color:var(--peach-light)!important;">
+        <div>
+            <h5 style="margin-bottom:0.2rem;">Daftar Resep</h5>
+            <span style="font-size:0.85rem;color:var(--text-muted);">{{ recipes.count }} resep tersedia</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <form method="get" class="d-flex gap-2">
+                <div style="position:relative;">
+                    <i class="bi bi-search" style="position:absolute;left:0.8rem;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+                    <input type="text" name="q" value="{{ query }}" placeholder="Cari resep..." style="padding:0.6rem 1rem 0.6rem 2.4rem;border:2px solid var(--peach-light);border-radius:10px;font-size:0.88rem;background:var(--cream);width:220px;">
+                </div>
+                <button type="submit" class="btn-admin-primary">Cari</button>
+            </form>
+            <a href="{% url 'admin_recipe_add' %}" class="btn-admin-primary text-decoration-none"><i class="bi bi-plus-circle"></i> Tambah Resep</a>
+        </div>
+    </div>
+    <div class="p-4" style="overflow-x:auto;">
+        {% if recipes %}
+        <table class="admin-table">
+            <thead>
+                <tr><th>Resep</th><th>Kategori</th><th>Waktu</th><th>Kesulitan</th><th>Populer</th><th>Tanggal</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+            {% for r in recipes %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if r.image %}
+                        <img src="{{ r.image.url }}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;">
+                        {% else %}
+                        <div style="width:44px;height:44px;border-radius:10px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--peach);"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                        <strong style="font-size:0.92rem;">{{ r.name }}</strong>
+                    </div>
+                </td>
+                <td><span class="badge" style="background:var(--peach-light);color:var(--brown);border-radius:50px;font-size:0.75rem;">{% if r.category %}{{ r.category.name }}{% else %}-{% endif %}</span></td>
+                <td style="font-size:0.88rem;color:var(--text-muted);">{{ r.cooking_time }} menit</td>
+                <td style="font-size:0.85rem;">{{ r.get_difficulty_display }}</td>
+                <td>{% if r.is_popular %}<i class="bi bi-star-fill" style="color:var(--peach)"></i>{% else %}<i class="bi bi-star" style="color:#ccc"></i>{% endif %}</td>
+                <td style="font-size:0.83rem;color:var(--text-muted);">{{ r.created_at|date:"d M Y" }}</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'recipe_detail' r.slug %}" class="btn-edit-soft" target="_blank" title="Lihat"><i class="bi bi-eye"></i></a>
+                        <a href="{% url 'admin_recipe_edit' r.pk %}" class="btn-edit-soft" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <button onclick="confirmDelete('{% url 'admin_recipe_delete' r.pk %}', '{{ r.name }}')" class="btn-danger-soft" title="Hapus"><i class="bi bi-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-journal-richtext" style="font-size:3rem;color:var(--peach-light)"></i>
+            <p class="text-muted mt-3">Belum ada resep.</p>
+            <a href="{% url 'admin_recipe_add' %}" class="btn-admin-primary text-decoration-none mt-2"><i class="bi bi-plus-circle"></i> Tambah Resep Pertama</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

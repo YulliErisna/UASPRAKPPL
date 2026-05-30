@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RecipeHub{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FDF6EC;
+            --peach: #F5A97F;
+            --peach-light: #FAD7BC;
+            --brown: #7C4A2D;
+            --brown-light: #C4895A;
+            --white: #FFFFFF;
+            --gray-soft: #F8F4F0;
+            --text-dark: #2C1A0E;
+            --text-muted: #8B7355;
+            --shadow: 0 8px 32px rgba(124,74,45,0.1);
+            --shadow-hover: 0 16px 48px rgba(124,74,45,0.18);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text-dark);
+        }
+        h1,h2,h3,h4,h5 { font-family: 'Playfair Display', serif; }
+
+        /* NAVBAR */
+        .navbar-main {
+            background: transparent;
+            transition: all 0.4s ease;
+            padding: 1.2rem 0;
+        }
+        .navbar-main.scrolled {
+            background: rgba(253,246,236,0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(124,74,45,0.08);
+            padding: 0.8rem 0;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--brown) !important;
+            text-decoration: none;
+        }
+        .navbar-brand span { color: var(--peach); }
+        .nav-link-custom {
+            color: var(--text-dark) !important;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            position: relative;
+            padding: 0.4rem 0.8rem;
+            transition: color 0.3s;
+        }
+        .nav-link-custom::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--peach);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        .nav-link-custom:hover::after, .nav-link-custom.active::after { width: 70%; }
+        .nav-link-custom:hover { color: var(--brown) !important; }
+        .btn-nav {
+            background: var(--peach);
+            color: white !important;
+            border-radius: 50px;
+            padding: 0.5rem 1.4rem !important;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+        }
+        .btn-nav:hover { background: var(--brown); transform: translateY(-2px); }
+
+        /* BUTTONS */
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--peach), var(--brown-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(245,169,127,0.35);
+            cursor: pointer;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(245,169,127,0.45);
+            color: white;
+        }
+        .btn-outline-custom {
+            background: transparent;
+            color: var(--brown);
+            border: 2px solid var(--peach-light);
+            border-radius: 50px;
+            padding: 0.7rem 1.8rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-outline-custom:hover {
+            background: var(--peach);
+            color: white;
+            border-color: var(--peach);
+            transform: translateY(-2px);
+        }
+
+        /* CARDS */
+        .card-recipe {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: none;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .card-recipe:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+        .card-recipe .img-wrap {
+            overflow: hidden;
+            height: 220px;
+        }
+        .card-recipe img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .card-recipe:hover img { transform: scale(1.08); }
+        .card-recipe .card-body { padding: 1.4rem; }
+
+        /* BADGE */
+        .badge-category {
+            background: linear-gradient(135deg, #FAD7BC, #F5A97F);
+            color: var(--brown);
+            border-radius: 50px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        /* SECTION TITLE */
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .title-line {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--peach), var(--peach-light));
+            border-radius: 4px;
+            margin: 0.8rem 0 1rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--text-dark);
+            color: rgba(255,255,255,0.75);
+            padding: 3rem 0 1.5rem;
+        }
+        footer .brand { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--peach); }
+        footer a { color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; font-size: 0.9rem; }
+        footer a:hover { color: var(--peach); }
+        footer .social-icon {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            display: inline-flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.6);
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        footer .social-icon:hover { background: var(--peach); color: white; }
+        footer hr { border-color: rgba(255,255,255,0.1); }
+
+        /* SEARCH */
+        .search-bar {
+            background: rgba(255,255,255,0.95);
+            border-radius: 50px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            max-width: 560px;
+        }
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            flex: 1;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .search-bar button {
+            background: linear-gradient(135deg, var(--peach), var(--brown-light));
+            border: none;
+            padding: 1rem 1.5rem;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 1.1rem;
+        }
+        .search-bar button:hover { background: var(--brown); }
+
+        /* IMAGE PLACEHOLDER */
+        .img-placeholder {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--peach-light), var(--cream));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: var(--peach);
+        }
+
+        /* TOAST */
+        .toast-container { z-index: 9999; }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: var(--cream); }
+        ::-webkit-scrollbar-thumb { background: var(--peach-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--peach); }
+
+        /* BACK TO TOP */
+        #backToTop {
+            position: fixed; bottom: 2rem; right: 2rem;
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--peach), var(--brown-light));
+            color: white; border: none; font-size: 1.2rem;
+            box-shadow: 0 4px 16px rgba(245,169,127,0.4);
+            cursor: pointer; transition: all 0.3s;
+            display: none; align-items: center; justify-content: center;
+            z-index: 999;
+        }
+        #backToTop:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(245,169,127,0.5); }
+        #backToTop.show { display: flex; }
+
+        @media (max-width: 768px) {
+            .section-title { font-size: 1.6rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% block navbar %}
+<nav class="navbar navbar-main navbar-expand-lg fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-egg-fried me-1"></i>Recipe<span>Hub</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <i class="bi bi-list fs-4" style="color:var(--brown)"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <li class="nav-item"><a class="nav-link-custom" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="{% url 'recipe_list' %}">Recipes</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link-custom" href="#" data-bs-toggle="dropdown">Categories <i class="bi bi-chevron-down small"></i></a>
+                    <ul class="dropdown-menu border-0 shadow-lg" style="border-radius:var(--radius-sm); min-width:200px;">
+                        {% for cat in all_categories %}
+                        <li><a class="dropdown-item py-2" href="{% url 'category_detail' cat.slug %}"><i class="bi {{cat.icon}} me-2" style="color:var(--peach)"></i>{{cat.name}}</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link-custom" href="#about">About</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="#contact">Contact</a></li>
+                <li class="nav-item ms-2">
+                    {% if user.is_authenticated %}
+                    <a class="btn-nav nav-link-custom" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    {% else %}
+                    <a class="btn-nav nav-link-custom" href="{% url 'admin_login' %}"><i class="bi bi-lock me-1"></i>Admin</a>
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+<div id="search-suggestions" class="position-fixed bg-white rounded-3 shadow-lg p-2" style="display:none;z-index:9998;min-width:320px;max-height:300px;overflow-y:auto;"></div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    {% for msg in messages %}
+    <div class="toast align-items-center text-white border-0 show" role="alert" style="background:{% if msg.tags == 'error' %}#e74c3c{% else %}#27ae60{% endif %};border-radius:var(--radius-sm);">
+        <div class="d-flex">
+            <div class="toast-body fw-600">
+                <i class="bi {% if msg.tags == 'error' %}bi-x-circle{% else %}bi-check-circle{% endif %} me-2"></i>{{ msg }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+{% include 'partials/footer.html' %}
+
+<button id="backToTop" title="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({ duration: 700, once: true, offset: 60 });
+
+// Navbar scroll
+const nav = document.getElementById('mainNav');
+if(nav) {
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+}
+
+// Back to top
+const btt = document.getElementById('backToTop');
+if(btt) {
+    window.addEventListener('scroll', () => btt.classList.toggle('show', window.scrollY > 300));
+    btt.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+}
+
+// Toast auto-hide
+document.querySelectorAll('.toast').forEach(t => {
+    setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 4000);
+});
+
+// Search suggestions
+const searchInputs = document.querySelectorAll('.search-realtime');
+const suggestBox = document.getElementById('search-suggestions');
+searchInputs.forEach(inp => {
+    let timer;
+    inp.addEventListener('input', function() {
+        clearTimeout(timer);
+        const q = this.value.trim();
+        if(q.length < 2) { suggestBox.style.display='none'; return; }
+        timer = setTimeout(async () => {
+            const r = await fetch(`/search/?q=${encodeURIComponent(q)}`);
+            const data = await r.json();
+            if(data.results.length) {
+                const rect = this.getBoundingClientRect();
+                suggestBox.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+                suggestBox.style.left = rect.left + 'px';
+                suggestBox.style.width = rect.width + 'px';
+                suggestBox.innerHTML = data.results.map(r =>
+                    `<a href="/recipes/${r.slug}/" class="d-flex align-items-center p-2 text-decoration-none hover-suggest" style="border-radius:8px;color:var(--text-dark)">
+                        <i class="bi bi-search me-2 text-muted small"></i>
+                        <div><div class="fw-500">${r.name}</div><small class="text-muted"><i class="bi bi-clock me-1"></i>${r.cooking_time} menit</small></div>
+                    </a>`
+                ).join('');
+                suggestBox.style.display='block';
+            } else { suggestBox.style.display='none'; }
+        }, 300);
+    });
+});
+document.addEventListener('click', (e) => {
+    if(!e.target.closest('.search-realtime') && !e.target.closest('#search-suggestions'))
+        suggestBox.style.display='none';
+});
+</script>
+<style>
+.hover-suggest:hover { background: var(--gray-soft); }
+</style>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

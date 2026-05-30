@@ -1,0 +1,106 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Dashboard - RecipeHub Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block active_dashboard %}active{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem;">Total Resep</div>
+                    <div style="font-size:2rem;font-weight:700;color:var(--brown);">{{ total_recipes }}</div>
+                </div>
+                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--peach-light),var(--cream));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--peach);">
+                    <i class="bi bi-journal-richtext"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_recipe_list' %}" style="font-size:0.82rem;color:var(--peach);text-decoration:none;margin-top:0.8rem;display:block;">Kelola Resep <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem;">Total Kategori</div>
+                    <div style="font-size:2rem;font-weight:700;color:var(--brown);">{{ total_categories }}</div>
+                </div>
+                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#FAD7BC,var(--cream));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--peach);">
+                    <i class="bi bi-tags"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_category_list' %}" style="font-size:0.82rem;color:var(--peach);text-decoration:none;margin-top:0.8rem;display:block;">Kelola Kategori <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem;">Resep Populer</div>
+                    <div style="font-size:2rem;font-weight:700;color:var(--brown);">{{ popular_recipes }}</div>
+                </div>
+                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#FAD7BC,var(--cream));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--peach);">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);margin-top:0.8rem;display:block;">Resep ditandai populer</span>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem;">Admin</div>
+                    <div style="font-size:1.4rem;font-weight:700;color:var(--brown);">{{ request.user.username }}</div>
+                </div>
+                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#FAD7BC,var(--cream));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--peach);">
+                    <i class="bi bi-person-fill-gear"></i>
+                </div>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);margin-top:0.8rem;display:block;">Status: <span style="color:#27ae60;font-weight:600;">Aktif</span></span>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="admin-card p-4">
+            <h6 style="font-weight:700;margin-bottom:1rem;">Aksi Cepat</h6>
+            <div class="d-flex flex-column gap-2">
+                <a href="{% url 'admin_recipe_add' %}" class="btn-admin-primary text-decoration-none"><i class="bi bi-plus-circle"></i> Tambah Resep Baru</a>
+                <a href="{% url 'admin_category_add' %}" class="btn-admin-outline text-decoration-none"><i class="bi bi-plus-circle"></i> Tambah Kategori</a>
+                <a href="{% url 'home' %}" class="btn-admin-outline text-decoration-none" target="_blank"><i class="bi bi-globe"></i> Lihat Website</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="admin-card p-4">
+            <h6 style="font-weight:700;margin-bottom:1rem;">Resep Terbaru</h6>
+            {% if recent_recipes %}
+            <table class="admin-table">
+                <thead><tr><th>Nama</th><th>Kategori</th><th>Waktu</th><th>Aksi</th></tr></thead>
+                <tbody>
+                {% for r in recent_recipes %}
+                <tr>
+                    <td><strong style="font-size:0.9rem;">{{ r.name }}</strong></td>
+                    <td><span class="badge" style="background:var(--peach-light);color:var(--brown);border-radius:50px;font-size:0.75rem;">{% if r.category %}{{ r.category.name }}{% else %}-{% endif %}</span></td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);">{{ r.cooking_time }} menit</td>
+                    <td>
+                        <a href="{% url 'admin_recipe_edit' r.pk %}" class="btn-edit-soft"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-journal-richtext fs-2" style="color:var(--peach-light)"></i>
+                <p class="mt-2 mb-3">Belum ada resep</p>
+                <a href="{% url 'admin_recipe_add' %}" class="btn-admin-primary text-decoration-none"><i class="bi bi-plus-circle"></i> Tambah Pertama</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

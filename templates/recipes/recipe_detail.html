@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}{{ recipe.name }} - RecipeHub{% endblock %}
+{% block content %}
+<div style="padding-top:5rem;background:var(--cream);min-height:100vh;">
+    <div class="container py-5">
+        <a href="{% url 'recipe_list' %}" class="d-inline-flex align-items-center gap-2 mb-4 text-decoration-none" style="color:var(--text-muted);font-weight:500;">
+            <i class="bi bi-arrow-left"></i> Kembali ke Daftar Resep
+        </a>
+        <div class="row g-5">
+            <!-- LEFT: IMAGE -->
+            <div class="col-lg-5" data-aos="fade-right">
+                <div style="border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-hover);position:sticky;top:100px;">
+                    {% if recipe.image %}
+                    <img src="{{ recipe.image.url }}" alt="{{ recipe.name }}" style="width:100%;height:400px;object-fit:cover;">
+                    {% else %}
+                    <div style="height:400px;background:linear-gradient(135deg,var(--peach-light),var(--cream));display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-image" style="font-size:5rem;color:var(--peach);opacity:0.4;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- RIGHT: INFO -->
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    {% if recipe.category %}<span class="badge-category">{{ recipe.category.name }}</span>{% endif %}
+                    <span class="badge px-3" style="border-radius:50px;{% if recipe.difficulty == 'easy' %}background:#d4edda;color:#155724{% elif recipe.difficulty == 'medium' %}background:#fff3cd;color:#856404{% else %}background:#f8d7da;color:#721c24{% endif %}">
+                        <i class="bi bi-bar-chart me-1"></i>{{ recipe.get_difficulty_display }}
+                    </span>
+                </div>
+                <h1 style="font-size:2.2rem;font-weight:700;line-height:1.2;margin-bottom:1rem;">{{ recipe.name }}</h1>
+                <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.5rem;">{{ recipe.description }}</p>
+
+                <!-- Meta Info -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div style="background:white;border-radius:var(--radius-sm);padding:1rem;text-align:center;box-shadow:var(--shadow);">
+                            <i class="bi bi-clock fs-4 mb-1" style="color:var(--peach)"></i>
+                            <div style="font-weight:700;font-size:1.1rem;">{{ recipe.cooking_time }}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Menit</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="background:white;border-radius:var(--radius-sm);padding:1rem;text-align:center;box-shadow:var(--shadow);">
+                            <i class="bi bi-people fs-4 mb-1" style="color:var(--peach)"></i>
+                            <div style="font-weight:700;font-size:1.1rem;">{{ recipe.servings }}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Porsi</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="background:white;border-radius:var(--radius-sm);padding:1rem;text-align:center;box-shadow:var(--shadow);">
+                            <i class="bi bi-bar-chart fs-4 mb-1" style="color:var(--peach)"></i>
+                            <div style="font-weight:700;font-size:0.9rem;">{{ recipe.get_difficulty_display }}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Kesulitan</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div style="background:white;border-radius:var(--radius-sm);padding:1rem;text-align:center;box-shadow:var(--shadow);">
+                            <i class="bi bi-calendar3 fs-4 mb-1" style="color:var(--peach)"></i>
+                            <div style="font-weight:700;font-size:0.85rem;">{{ recipe.created_at|date:"d M Y" }}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Diposting</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Share -->
+                <div class="d-flex gap-2 mb-4">
+                    <button onclick="navigator.share ? navigator.share({title:'{{ recipe.name }}',url:window.location.href}) : navigator.clipboard.writeText(window.location.href).then(()=>alert('Link disalin!'))" class="btn-primary-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-share"></i> Bagikan Resep
+                    </button>
+                    <a href="{% url 'recipe_list' %}" class="btn-outline-custom text-decoration-none d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-grid"></i> Semua Resep
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- INGREDIENTS & STEPS -->
+        <div class="row g-5 mt-2">
+            <div class="col-lg-5" data-aos="fade-up">
+                <div style="background:white;border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow);">
+                    <h3 style="font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.5rem;">
+                        <i class="bi bi-basket2-fill" style="color:var(--peach)"></i> Bahan-Bahan
+                    </h3>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        {% for ingredient in recipe.get_ingredients_list %}
+                        <li style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.6rem;border-radius:var(--radius-sm);background:var(--gray-soft);">
+                            <i class="bi bi-check-circle-fill mt-1" style="color:var(--peach);flex-shrink:0;"></i>
+                            <span style="font-size:0.95rem;">{{ ingredient }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-7" data-aos="fade-up" data-aos-delay="100">
+                <div style="background:white;border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow);">
+                    <h3 style="font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.5rem;">
+                        <i class="bi bi-list-ol" style="color:var(--peach)"></i> Langkah Memasak
+                    </h3>
+                    <div class="d-flex flex-column gap-3">
+                        {% for step in recipe.get_steps_list %}
+                        <div style="display:flex;align-items:flex-start;gap:1rem;padding:1rem;border-radius:var(--radius-sm);border-left:4px solid var(--peach);background:var(--gray-soft);">
+                            <div style="min-width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--brown-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;flex-shrink:0;">{{ forloop.counter }}</div>
+                            <p style="margin:0;line-height:1.7;font-size:0.95rem;">{{ step }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RELATED -->
+        {% if related_recipes %}
+        <div class="mt-5" data-aos="fade-up">
+            <h3 style="font-size:1.5rem;font-weight:700;margin-bottom:1.5rem;">Resep Terkait</h3>
+            <div class="row g-4">
+                {% for r in related_recipes %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-recipe">
+                        <div class="img-wrap" style="height:160px;">
+                            {% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}">
+                            {% else %}<div class="img-placeholder"><i class="bi bi-image" style="opacity:0.3;font-size:2rem;"></i></div>{% endif %}
+                        </div>
+                        <div class="card-body">
+                            <h6 style="font-weight:700;margin-bottom:0.3rem;">{{ r.name }}</h6>
+                            <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.8rem;"><i class="bi bi-clock me-1" style="color:var(--peach)"></i>{{ r.cooking_time }} menit</div>
+                            <a href="{% url 'recipe_detail' r.slug %}" class="btn-primary-custom text-decoration-none py-1 px-3 w-100 text-center d-block" style="font-size:0.82rem;">Lihat</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

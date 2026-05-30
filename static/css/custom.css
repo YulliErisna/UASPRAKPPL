@@ -1,0 +1,8 @@
+html { scroll-behavior: smooth; }
+.fade-in { animation: fadeIn 0.5s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.glass { background: rgba(255,255,255,0.6) !important; backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.4); }
+.zoom-wrap { overflow: hidden; }
+.zoom-wrap img { transition: transform 0.5s ease; }
+.zoom-wrap:hover img { transform: scale(1.06); }
+@media (max-width: 576px) { .card-recipe .img-wrap { height: 180px; } }

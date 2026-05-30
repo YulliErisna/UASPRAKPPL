@@ -1,0 +1,65 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ title }} - RecipeHub Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block active_categories %}active{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="admin-card p-4">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-size:0.88rem;color:var(--text-muted);">Nama Kategori *</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-size:0.88rem;color:var(--text-muted);">Slug (URL)</label>
+                        {{ form.slug }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-600" style="font-size:0.88rem;color:var(--text-muted);">Bootstrap Icon <small style="color:var(--peach)">bi-egg-fried, bi-cup-hot, dll</small></label>
+                        {{ form.icon }}
+                        <div id="iconPreview" class="mt-2" style="font-size:0.88rem;color:var(--text-muted);">Preview: <i class="bi bi-egg-fried fs-4" style="color:var(--peach);" id="iconEl"></i></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-600" style="font-size:0.88rem;color:var(--text-muted);">Deskripsi</label>
+                        {{ form.description }}
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn-admin-primary"><i class="bi bi-check-circle"></i> Simpan</button>
+                    <a href="{% url 'admin_category_list' %}" class="btn-admin-outline text-decoration-none"><i class="bi bi-x-circle"></i> Batal</a>
+                </div>
+            </form>
+        </div>
+        <div class="mt-3 p-3" style="background:white;border-radius:14px;box-shadow:var(--shadow);">
+            <div style="font-size:0.82rem;color:var(--text-muted);font-weight:600;margin-bottom:0.8rem;">Icon Bootstrap populer untuk makanan:</div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for icon_name in icon_list %}
+                <span onclick="document.getElementById('id_icon').value='{{ icon_name }}';document.getElementById('iconEl').className='bi {{ icon_name }} fs-4';" style="cursor:pointer;padding:0.3rem 0.6rem;border-radius:8px;background:var(--cream);font-size:0.8rem;transition:background 0.2s;" onmouseover="this.style.background='var(--peach-light)'" onmouseout="this.style.background='var(--cream)'">
+                    <i class="bi {{ icon_name }} me-1" style="color:var(--peach)"></i>{{ icon_name }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const iconInput = document.getElementById('id_icon');
+if(iconInput) {
+    iconInput.addEventListener('input', function() {
+        document.getElementById('iconEl').className = 'bi ' + this.value + ' fs-4';
+    });
+}
+const nameInput = document.getElementById('id_name');
+const slugInput = document.getElementById('id_slug');
+if(nameInput && slugInput && !slugInput.value) {
+    nameInput.addEventListener('input', function() {
+        slugInput.value = this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    });
+}
+</script>
+{% endblock %}
